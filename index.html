@@ -31,6 +31,15 @@
 :root[data-theme=dark]{--tone-l:70%;--tint:19%}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}.inst{border:1.5px solid var(--line,#ccc);border-radius:12px;padding:12px 16px;margin:14px 0}.inst.me{border-color:var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red) 20%,transparent)}.inst h2{margin:0 0 6px;font-size:1.15rem}.inst ol{margin:0;padding-inline-start:22px;line-height:1.8}.tabs button{flex-shrink:0}@media (max-width:640px){.t>.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border-bottom:0;overflow:visible;padding:8px 0;margin:12px 0 4px}.t>.tabs button{white-space:normal;line-height:1.25;padding:8px 4px;font-size:.86rem;border:1.5px solid var(--line,#ccc);border-radius:10px;min-height:46px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--ink)}.t>.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}}.fulltxt{font-family:"Frank Ruhl Libre",serif;font-size:1.12rem;line-height:1.9}.fulltxt h3{color:var(--red,#b3261e);margin:1.4em 0 .3em}.fulltxt h4{font-size:1rem;background:var(--hl,#fff3a3);display:inline-block;padding:2px 6px;margin:.8em 0 .3em}.fulltxt h5{margin:.6em 0 0}.fulltxt p{margin:.4em 0}
+.npar{margin:.5em 0}.nseg{margin:0 0 .35em}
+.note{font-family:var(--f-b);font-size:.95rem;line-height:1.65;background:color-mix(in srgb,var(--hl) 40%,var(--paper));border-inline-start:3px solid var(--c,#b3261e);border-radius:6px;padding:7px 11px;margin:5px 0 10px;display:flex;gap:9px;align-items:flex-start}
+.nlab{flex:none;font-size:.72rem;font-weight:800;color:var(--red,#b3261e);margin-top:3px;letter-spacing:.02em}
+.noff .note{display:none}.noff .nseg{display:inline;margin:0}
+.summ{font-family:var(--f-b);font-size:1.02rem;line-height:1.75;max-width:72ch}
+.summ h3{font-family:"Frank Ruhl Libre",serif;color:var(--red,#b3261e);margin:1.2em 0 .3em;font-size:1.25rem}
+.summ h4{display:inline-block;background:var(--hl,#fff3a3);padding:2px 7px;margin:1em 0 .2em;font-size:1rem}
+.summ ul{padding-inline-start:1.3em;margin:.3em 0}.summ li{margin:.25em 0}.summ p{margin:.45em 0}
+.summ blockquote{font-family:"Frank Ruhl Libre",serif;font-size:1.08rem;border-inline-start:4px solid var(--hl,#fff3a3);margin:.6em 0;padding:4px 12px;background:var(--soft)}
 html,body{background:var(--bg);color:var(--ink)}
 body{font:16px/1.6 var(--f-b);direction:rtl;margin:0;overflow-x:clip}
 .wrap{max-width:1180px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));padding-bottom:72px}
@@ -443,7 +452,7 @@ function go(){const h=(location.hash||"#home").slice(1);const [v,a,b]=h.split("-
  const nv={install:"#install",exams:"#exams",exam:"#exams",dict:"#dict",passport:"#passport",compare:"#compare",videos:"#videos",thinkers:"#thinkers"}[v]||"#home";
  document.querySelectorAll("#nav a").forEach(x=>{if(x.getAttribute("href")===nv)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});
  clearInterval(tm);jStop();if(!DB)return;
- if(v==="s"){const r=h.slice(2),TB=["gm","full","vid","flow","terms","qs"],k=r.lastIndexOf("-"),t=r.slice(k+1),id=k>0&&TB.includes(t)?r.slice(0,k):r;if(SG[id])viewSugya(id,id===r?"gm":t);else viewHome()}
+ if(v==="s"){const r=h.slice(2),TB=["gm","full","sum","vid","flow","terms","qs"],k=r.lastIndexOf("-"),t=r.slice(k+1),id=k>0&&TB.includes(t)?r.slice(0,k):r;if(SG[id])viewSugya(id,id===r?"gm":t);else viewHome()}
  else if(v==="q"&&Q[a])viewQuestion(+a);
  else if(v==="exams")viewExams();
  else if(v==="exam"&&SES[a])viewExam(a);
@@ -505,9 +514,29 @@ function viewHome(){examCtx=null;
 /* sugya */
 function ring(p,size){const r=30,c=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 76 76" aria-label="${Math.round(p*100)}%"><circle cx="38" cy="38" r="${r}" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="38" cy="38" r="${r}" fill="none" stroke="var(--c)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 38 38)"/><text x="38" y="43" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)" font-family="Heebo,sans-serif">${Math.round(p*100)}%</text></svg>`}
 let showAll=false,qflt="all";
+const inl=x=>esc(x).split("**").map((y,i)=>i%2?"<b>"+y+"</b>":y).join("");
+function mdHTML(md){let o="",ul=0;const cl=()=>{if(ul){o+="</ul>";ul=0}};
+ for(const l of md.split("\n")){const t=l.trim();if(!t){cl();continue}
+  if(t.startsWith("### ")){cl();o+="<h4>"+inl(t.slice(4))+"</h4>"}else if(t.startsWith("## ")){cl();o+="<h3>"+inl(t.slice(3))+"</h3>"}
+  else if(/^[-•] /.test(t)){if(!ul){o+="<ul>";ul=1}o+="<li>"+inl(t.slice(2))+"</li>"}
+  else if(t.startsWith("> ")){cl();o+="<blockquote>"+inl(t.slice(2))+"</blockquote>"}
+  else{cl();o+="<p>"+inl(t)+"</p>"}}
+ cl();return o}
+function fullView(s,P){const nt=s.nt||[],off=!!st.notesOff,txt=s.full;let o="",pos=0,k=0;
+ const fmt=(a,b,line0)=>{const pre=txt.slice(line0,a),bold=(pre.split("**").length-1)%2===1;return inl((bold?"**":"")+txt.slice(a,b))};
+ for(const line of txt.split("\n")){const st0=pos,en=pos+line.length;pos=en+1;
+  if(line.startsWith("#### ")){o+="<h5>"+inl(line.slice(5))+"</h5>";continue}
+  if(line.startsWith("### ")){o+="<h4>"+inl(line.slice(4))+"</h4>";continue}
+  if(line.startsWith("## ")){o+="<h3>"+inl(line.slice(3))+"</h3>";continue}
+  if(!line.trim())continue;
+  let a=st0;const parts=[];while(k<nt.length&&nt[k][0]<=en){parts.push([a,nt[k][0],nt[k][1]]);a=nt[k][0];k++}
+  if(!parts.length){o+="<p>"+fmt(st0,en,st0)+"</p>";continue}
+  o+="<div class=\"npar\">"+parts.map(([x,y,t])=>"<div class=\"nseg\"><span class=\"ntx\">"+fmt(x,y,st0)+"</span><div class=\"note\"><span class=\"nlab\">ביאור</span><span>"+inl(t)+"</span></div></div>").join("")+(a<en?"<span class=\"ntx\">"+fmt(a,en,st0)+"</span>":"")+"</div>"}
+ P.innerHTML=(nt.length?`<div class="tools"><button class="chip" id="ntog" aria-pressed="${!off}">${off?"הצג ביאורים":"הסתר ביאורים"}</button><span>הביאור מופיע מתחת לכל קטע במקור, כמו בגמרא.</span>${s.summ?`<a class="btn sm" href="#s-${s.id}-sum">לסיכום היחידה</a>`:""}</div>`:"")+`<div class="fulltxt${off?" noff":""}">${o}</div>`;
+ const b=$("#ntog");if(b)b.onclick=()=>{st.notesOff=!off;save();fullView(s,P)}}
 function viewSugya(id,tab){const s=SG[id],x=sStats(id),idx=DB.sugyot.indexOf(s);
  const terms=DB.terms.filter(t=>t.s===id);
- const T=[["gm","מקורות וביאור"],...(s.full?[["full","מקור מלא"]]:[]),["vid",st.vid&&st.vid[id]?"סרטון ✓":"סרטון"],["flow","מהלך הרעיון"],["terms",`מושגים (${terms.length})`],["qs",`שאלות בגרות (${x.n})`]];
+ const T=[["gm","מקורות וביאור"],...(s.full?[["full",s.nt&&s.nt.length?"מקור מלא + ביאור":"מקור מלא"]]:[]),...(s.summ?[["sum","סיכום"]]:[]),["vid",st.vid&&st.vid[id]?"סרטון ✓":"סרטון"],["flow","מהלך הרעיון"],["terms",`מושגים (${terms.length})`],["qs",`שאלות בגרות (${x.n})`]];
  app.innerHTML=`<div class="t" style="--h:${s.h}"><div class="crumb"><a href="#home">הדף</a> › פרק ${HEB[s.p]} · ${esc(DB.chapters[s.p])} › ${esc(s.title)}</div>
  <header class="shead"><div><span class="daf">${esc(s.who)} · ${esc(s.daf)}</span><h1>${esc(s.title)}</h1><p>${esc(s.sum)}</p></div>${ring(x.p)}</header>${bioHTML(s)}
  <div class="tabs" role="tablist">${T.map(([k,l])=>`<button role="tab" data-t="${k}" aria-selected="${k===tab}">${l}</button>`).join("")}</div>
@@ -518,7 +547,8 @@ function viewSugya(id,tab){const s=SG[id],x=sStats(id),idx=DB.sugyot.indexOf(s);
  const bd=$(".bio");if(bd)bd.ontoggle=()=>{st.bioOpen=bd.open;save()};
 }
 function panel(s,tab,jump){jStop();const P=$("#pn");
- if(tab==="full"){P.innerHTML='<div class="fulltxt">'+s.full.split(String.fromCharCode(10)).map(l=>{const e=esc(l).split("**").map((x,i)=>i%2?"<b>"+x+"</b>":x).join("");return l.startsWith("#### ")?"<h5>"+e.slice(5)+"</h5>":l.startsWith("### ")?"<h4>"+e.slice(4)+"</h4>":l.startsWith("## ")?"<h3>"+e.slice(3)+"</h3>":l.trim()?"<p>"+e+"</p>":""}).join("")+'</div>';return}
+ if(tab==="full"){fullView(s,P);return}
+ if(tab==="sum"){P.innerHTML=`<div class="summ">${mdHTML(s.summ)}</div>`;return}
  if(tab==="gm"){const used=[...new Set(Object.values(s.ann).map(a=>a.r))];
   P.innerHTML=`<div class="tools"><button class="chip" id="all" aria-pressed="${showAll}">הצג את כל הביאורים</button><span>לחצו על שורה מסומנת כדי לראות את הביאור.</span><span class="roles">${used.map(rl).join("")}</span></div>
   <div class="gm">${s.segs.map(([r,t])=>{const a=s.ann[r];return `<div class="seg${a?" has":""}${a&&showAll?" open":""}" id="g-${r.replace(":","_")}" data-r="${r}" ${a?`style="--rc:var(--r-${a.r})" tabindex="0" role="button" aria-expanded="${showAll}"`:""}><span class="ref">${dafHe(r)}</span>${esc(t)}${a?`<div class="ex2">${rl(a.r)}<span>${esc(a.t)}</span></div>`:""}</div>`}).join("")}</div>`;

@@ -1,4 +1,4 @@
-const CACHE = "machshava-b7a5414c2d";
+const CACHE = "machshava-c9479d91e9";
 const CORE = ["./", "index.html", "data.json", "three.min.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", e => {

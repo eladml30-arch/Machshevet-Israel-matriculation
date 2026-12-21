@@ -42,7 +42,18 @@ const compare=require('./compare.js');
 const fx=x=>x.replace(/-/g,"_");units.forEach(u=>u.id=fx(u.id));terms.forEach(t=>t.s=fx(t.s));questions.forEach(q=>{q.s=fx(q.s);const b=q.blocks.find(b=>b.t==="ctx")||q.blocks[0];q.src=q.title;q.title=b.x.length>110?b.x.slice(0,105).replace(/sS*$/,"")+"…":b.x});compare.forEach(c=>c.rows.forEach(r=>r[2]=fx(r[2])));
 const TH=require("./thinkers.js");units.forEach(u=>{u.th=TH.U[u.id];if(!u.th)console.log("NO THINKER",u.id)});
 const db={thinkers:TH.T,units,terms,questions,sessions,compare,chapters:CH};
-db.units.forEach(u=>{const f=path.join(__dirname,'..','texts',u.id.replace(/-/g,'_')+'.txt');if(fs.existsSync(f))u.full=fs.readFileSync(f,'utf8')});
+db.units.forEach(u=>{const f=path.join(__dirname,'..','texts',u.id.replace(/-/g,'_')+'.txt');if(fs.existsSync(f))u.full=fs.readFileSync(f,'utf8').replace(/\r/g,'')});
+// notes: src/notes/<id>.js = {sum:"markdown summary", N:[[end-of-segment anchor (unique substring of the full text), explanation], ...]}
+const NERR=[];let NC=0;
+db.units.forEach(u=>{const f=path.join(__dirname,'..','notes',u.id+'.js');if(!fs.existsSync(f))return;const n=require(f);
+ if(n.sum)u.summ=n.sum.trim();
+ if(n.N&&u.full){let last=-1;u.nt=[];for(const [a,t] of n.N){const i=u.full.indexOf(a);
+  if(i<0){NERR.push(u.id+": not found: "+a);continue}
+  if(u.full.indexOf(a,i+1)>=0){NERR.push(u.id+": not unique: "+a);continue}
+  const e=i+a.length;if(e<=last){NERR.push(u.id+": out of order: "+a);continue}
+  if(u.full.slice(i,e).includes("\n")){NERR.push(u.id+": spans lines: "+a);continue}
+  last=e;u.nt.push([e,t]);NC++}}});
+console.log("notes",NC,"units with summary",db.units.filter(u=>u.summ).length,"note errors",NERR);
 fs.mkdirSync(path.join(__dirname,'out'),{recursive:true});fs.writeFileSync(path.join(__dirname,'out','data.json'),JSON.stringify(db));
 console.log("units",units.length,"terms",terms.length,"questions",questions.length,"miss",miss);
 const used=new Set(questions.map(q=>q.s));console.log("units without questions:",units.filter(u=>!used.has(u.id)).map(u=>u.id).join(" "));
