@@ -7,7 +7,7 @@ const units=raw.map((u,i)=>{const segs=[],ann={};
  u.L.forEach(([pg,t,r,e],j)=>{const ref=pg+":"+j;segs.push([ref,t]);ann[ref]={r,t:e}});
  const flow=u.flow||u.L.map(([pg,t,r,e],j)=>({r,who:u.who.split(",")[0],q:t,t:e,ref:pg+":"+j}));
  const sib=raw.filter(x=>x.ch===u.ch),k=sib.indexOf(u);
- return {id:u.id,p:u.ch,title:u.title,who:u.who,daf:/^\d/.test(u.pg)?"עמ' "+u.pg:u.pg,sum:u.sum,h:(HUE[u.ch]+k*9-12+360)%360,segs,ann,flow}});
+ return {id:u.id,p:u.ch,title:u.title,who:u.who,daf:/^\d/.test(u.pg)?"עמ' "+u.pg:u.pg,sum:u.sum,foc:u.foc,focn:u.focn,h:(HUE[u.ch]+k*9-12+360)%360,segs,ann,flow}});
 const UID=new Set(units.map(u=>u.id));
 const terms=raw.flatMap(u=>(u.T||[]).map(([w,d])=>({w,d,s:u.id,k:"מושג"})));
 const RULES={1:[[/הקדמה למשנה; הרב קוק/,"kook-darkecha"],[/בר שאול/,"barshaul"],[/פרנקל/,"frankl"],[/צייטלין/,"zeitlin"],[/מהר"ל/,"maharal"],[/הירש/,"hirsch"],[/אשכנזי/,"ashkenazi"],[/^הרב דסלר/,"dessler"],[/^רמח"ל/,"ramchal-1"],[/^רמב"ם/,"rambam-intro"],[/קוק/,"kook-darkecha"]],
@@ -41,6 +41,7 @@ for(const [k,label] of SESS){const q=L('q_'+k+'.json');const A={};for(const f of
 const compare=require('./compare.js');
 const fx=x=>x.replace(/-/g,"_");units.forEach(u=>u.id=fx(u.id));terms.forEach(t=>t.s=fx(t.s));questions.forEach(q=>{q.s=fx(q.s);const b=q.blocks.find(b=>b.t==="ctx")||q.blocks[0];q.src=q.title;q.title=b.x.length>110?b.x.slice(0,105).replace(/sS*$/,"")+"…":b.x});compare.forEach(c=>c.rows.forEach(r=>r[2]=fx(r[2])));
 const TH=require("./thinkers.js");units.forEach(u=>{u.th=TH.U[u.id];if(!u.th)console.log("NO THINKER",u.id)});
+const FOC=new Set(units.filter(u=>u.foc==="all").map(u=>u.id));questions.forEach(q=>{if(FOC.has(q.s))q.foc=1});terms.forEach(t=>{if(FOC.has(t.s))t.foc=1});
 const db={thinkers:TH.T,units,terms,questions,sessions,compare,chapters:CH};
 db.units.forEach(u=>{const f=path.join(__dirname,'..','texts',u.id.replace(/-/g,'_')+'.txt');if(fs.existsSync(f))u.full=fs.readFileSync(f,'utf8').replace(/\r/g,'')});
 // notes: src/notes/<id>.js = {sum:"markdown summary", N:[[end-of-segment anchor (unique substring of the full text), explanation], ...]}

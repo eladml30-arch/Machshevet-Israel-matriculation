@@ -271,6 +271,7 @@ button.fn:hover{background:var(--soft)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .cmp{display:grid;gap:18px}.ctopic{background:var(--paper);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:6px 6px 12px 12px;padding:14px 16px}.ctopic h3{font-size:1.3rem;margin-bottom:10px}.crow{display:grid;grid-template-columns:minmax(110px,190px) minmax(0,1fr) auto;gap:6px 14px;padding:9px 0;border-top:1px solid var(--line);align-items:baseline}.crow b{font-family:var(--f-d);font-size:1.05rem;color:var(--c)}.crow a{font-size:.8rem;color:var(--muted);white-space:nowrap}.quiz .vw{filter:blur(6px);cursor:pointer;user-select:none}.quiz .vw.on{filter:none}
 @media (max-width:600px){.crow{grid-template-columns:1fr}}
+.foc{display:inline-block;font-family:var(--f-b);font-weight:700;font-size:.72rem;line-height:1.5;color:#fff;background:#b3261e;border-radius:999px;padding:1px 9px;margin-inline-start:8px;vertical-align:middle;white-space:nowrap}.focn{color:#b3261e;font-weight:700;margin-top:6px}.foc-u{opacity:.75}
 .ch-h{font-family:var(--f-d);font-size:1.2rem;margin:22px 0 10px}
 /* thinkers */
 .bio{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}.bio>summary{cursor:pointer;padding:10px 14px;font-weight:700;display:flex;gap:8px;align-items:center}.bio>summary::marker{color:var(--c)}
@@ -484,7 +485,7 @@ function viewHome(){examCtx=null;
  const row=p=>DB.sugyot.filter(s=>s.p===p).map(s=>{const x=sStats(s.id),e=exCount(s.id);
   return `<a class="blk t" style="--h:${s.h};--g:${s.segs.length}" href="#s-${s.id}" title="${esc(s.title)} – נשאל ב-${e} מתוך ${Object.keys(SES).length} מועדים">
    <span class="ex">${Array.from({length:Object.keys(SES).length},(_,i)=>`<i class="${i<e?"":"o"}"></i>`).join("")}</span>
-   <span class="bd"><span class="fill" style="height:${x.p*100}%"></span><b>${esc(s.title.split(" · ")[0])}</b><small>${esc(s.who.split(",")[0])}</small></span></a>`}).join("");
+   <span class="bd"><span class="fill" style="height:${x.p*100}%"></span><b>${s.foc?"★ ":""}${esc(s.title.split(" · ")[0])}</b><small>${esc(s.who.split(",")[0])}</small></span></a>`}).join("");
  app.innerHTML=`<section class="hero">
   <div><h1>אמונה וגאולה לבגרות: <mark>כל ההוגים</mark> וכל השאלות מהמועדים</h1>
    <p>${all} שאלות אמיתיות מ-${Object.keys(SES).length} מועדים של בחינת הבגרות במחשבת ישראל, עם התשובות מהמחוון הרשמי. לכל הוגה יש יחידה עם ביאור שורה אחרי שורה, מהלך הרעיון ומושגי יסוד, ויש גם טבלה שמשווה בין ההוגים.</p>
@@ -493,9 +494,9 @@ function viewHome(){examCtx=null;
  </section>
  <section class="map"><h2>מפת הפרקים</h2><p class="cap">כל בלוק הוא יחידת לימוד על הוגה, ורוחבו לפי אורך היחידה. הנקודות האדומות מראות בכמה מתוך ${Object.keys(SES).length} המועדים נשאלה. המילוי מראה כמה התקדמתם.</p>
   ${Object.entries(DB.chapters).map(([k,n])=>`<div class="plabel">פרק ${HEB[k]} – ${esc(n)} <small style="font-family:var(--f-b);font-weight:400;color:var(--muted);font-size:.8rem">· ${PART(+k)}</small></div><div class="prow">${row(+k)}</div>`).join("")}
-  <div class="legend"><span><i></i>נשאלה במועד</span><span>מילוי: שאלות, ביאורים, מהלך הרעיון וסרטון</span></div></section>
+  <div class="legend"><span><i></i>נשאלה במועד</span><span>מילוי: שאלות, ביאורים, מהלך הרעיון וסרטון</span><span>★ ירד במיקוד: לא צריך ללמוד לבגרות תשפ״ז</span></div></section>
  <div class="sec-h"><h2>כל יחידות הלימוד</h2><p>לחצו על יחידה כדי ללמוד ולתרגל</p></div>
- ${Object.entries(DB.chapters).map(([k,n])=>`<h3 class="ch-h">פרק ${HEB[k]} · ${esc(n)}</h3><div class="stations">${DB.sugyot.filter(s=>s.p===+k).map(s=>{const x=sStats(s.id),i=DB.sugyot.indexOf(s);return `<a class="st t" style="--h:${s.h}" href="#s-${s.id}"><span class="n">${i+1}</span><h3>${esc(s.title)}</h3>
+ ${Object.entries(DB.chapters).map(([k,n])=>`<h3 class="ch-h">פרק ${HEB[k]} · ${esc(n)}</h3><div class="stations">${DB.sugyot.filter(s=>s.p===+k).map(s=>{const x=sStats(s.id),i=DB.sugyot.indexOf(s);return `<a class="st t" style="--h:${s.h}" href="#s-${s.id}"><span class="n">${i+1}</span><h3>${esc(s.title)}${FOC(s)}</h3>
   <span class="m"><span>${esc(s.who.split(",")[0])} · ${x.n} שאלות</span><span>${Math.round(x.p*100)}%</span></span><span class="pbar"><i style="width:${x.p*100}%"></i></span></a>`}).join("")}</div>`).join("")}
  <p class="credit">המקורות: מתוך הספר "אמונה וגאולה" ומקובץ הוגי הדעות של יהדות המזרח, בציטוטים קצרים ובתקצירים לצורך לימוד. השאלות והתשובות: שאלוני הבגרות ודגמי התשובות של משרד החינוך. הביאורים, מהלכי הרעיון וטבלת ההשוואה נכתבו בעזרת AI, ולכן כדאי להשוות אותם לספר ולמה שלמדתם בכיתה.</p>`;
 }
@@ -527,7 +528,7 @@ function viewSugya(id,tab){const s=SG[id],x=sStats(id),idx=DB.sugyot.indexOf(s);
  const terms=DB.terms.filter(t=>t.s===id);
  const T=[["gm","מקורות וביאור"],...(s.full?[["full",s.nt&&s.nt.length?"מקור מלא + ביאור":"מקור מלא"]]:[]),...(s.summ?[["sum","סיכום"]]:[]),["vid",st.vid&&st.vid[id]?"סרטון ✓":"סרטון"],["flow","מהלך הרעיון"],["terms",`מושגים (${terms.length})`],["qs",`שאלות בגרות (${x.n})`]];
  app.innerHTML=`<div class="t" style="--h:${s.h}"><div class="crumb"><a href="#home">הדף</a> › פרק ${HEB[s.p]} · ${esc(DB.chapters[s.p])} › ${esc(s.title)}</div>
- <header class="shead"><div><span class="daf">${esc(s.who)} · ${esc(s.daf)}</span><h1>${esc(s.title)}</h1><p>${esc(s.sum)}</p></div>${ring(x.p)}</header>${bioHTML(s)}
+ <header class="shead"><div><span class="daf">${esc(s.who)} · ${esc(s.daf)}</span><h1>${esc(s.title)}${FOC(s)}</h1><p>${esc(s.sum)}</p>${s.foc?`<p class="focn">★ ירד במיקוד: ${esc(s.focn||"היחידה כולה")}. לא צריך ללמוד לבגרות תשפ״ז.</p>`:""}</div>${ring(x.p)}</header>${bioHTML(s)}
  <div class="tabs" role="tablist">${T.map(([k,l])=>`<button role="tab" data-t="${k}" aria-selected="${k===tab}">${l}</button>`).join("")}</div>
  <div class="panel" id="pn"></div>
  <div class="pager">${idx>0?`<a class="btn sm" href="#s-${DB.sugyot[idx-1].id}">→ ${esc(DB.sugyot[idx-1].title)}</a>`:"<span></span>"}${idx<DB.sugyot.length-1?`<a class="btn sm" href="#s-${DB.sugyot[idx+1].id}">${esc(DB.sugyot[idx+1].title)} ←</a>`:"<span></span>"}</div></div>`;
@@ -557,9 +558,10 @@ function panel(s,tab,jump){jStop();const P=$("#pn");
  }
 }
 const flip=t=>`<button class="flip"><span class="in"><span class="f"><h4>${esc(t.w)}</h4><small>מושג · לחצו להפוך</small></span><span class="b">${esc(t.d)}</span></span></button>`;
+const FOC=s=>s&&s.foc?`<span class="foc" title="${s.foc==="part"?"חלק מהיחידה ירד במיקוד":"ירד במיקוד – לא צריך ללמוד לבגרות"}">★ ${s.foc==="part"?"חלק ירד במיקוד":"ירד במיקוד"}</span>`:"";
 const sesLabel=k=>`${SES[k].label} · ${SES[k].code}`;
 function qrow(q){const r=st.done[q.id],s=SG[q.s];
- return `<a class="qrow t" style="--h:${s.h}" href="#q-${q.id}"><span class="qn">${q.n}${esc(q.l||"")}</span><span><span class="tt">${esc(q.title)}</span><span class="tag">${q.pts} נק'</span>
+ return `<a class="qrow t" style="--h:${s.h}" href="#q-${q.id}"><span class="qn">${q.n}${esc(q.l||"")}</span><span><span class="tt">${esc(q.title)}</span>${q.foc?FOC({foc:"all"}):""}<span class="tag">${q.pts} נק'</span>
  <div class="ss">${q.ses.map(k=>SES[k].label).join(" · ")} · ${esc(q.src)}</div></span><span class="dot ${r&&r.rev?r.r||"":""}" title="${r&&r.r?{good:"שולט",mid:"חלקי",bad:"לחזרה"}[r.r]:"טרם דורג"}"></span></a>`}
 
 /* ---------- flow: layout ---------- */
@@ -752,7 +754,7 @@ function viewQuestion(id){const q=Q[id],s=SG[q.s],tasks=tasksOf(q);
  const blocks=q.blocks.map(b=>b.t==="ctx"?`<p class="ctx">${esc(b.x)}</p>`:b.t==="src"?`<div class="doc"><h4>${esc(b.head)}</h4><p>${esc(b.text)}</p>${b.cite?`<h4 style="margin-top:6px">${esc(b.cite)}</h4>`:""}</div>`
   :(()=>{const i=k++,d=(st.drafts[id]||{})[i]||"";return `<div class="task" data-k="${i}"><div class="tq"><i>${esc(b.l)}</i><span>${esc(b.x)}</span></div><textarea id="ta-${id}-${i}" data-k="${i}" placeholder="כתבו כאן את התשובה…" aria-label="תשובה לסעיף ${esc(b.l)}">${esc(d)}</textarea><div class="slot"></div></div>`})()).join("");
  app.innerHTML=`<div class="t" style="--h:${s.h}"><div class="crumb"><a href="#home">הדף</a> › ${back} › שאלה ${q.n}${esc(q.l||"")}</div>
- <article class="qcard"><div class="qtop"><h1>שאלה ${q.n}${esc(q.l||"")} · ${esc(q.src)}</h1><div class="qses">${q.ses.map(k=>`<span>${esc(sesLabel(k))}</span>`).join("")}<span>${q.pts} נקודות</span><a href="#s-${q.s}">${esc(s.title)}</a></div></div>
+ <article class="qcard"><div class="qtop"><h1>שאלה ${q.n}${esc(q.l||"")} · ${esc(q.src)}${q.foc?FOC({foc:"all"}):""}</h1><div class="qses">${q.ses.map(k=>`<span>${esc(sesLabel(k))}</span>`).join("")}<span>${q.pts} נקודות</span><a href="#s-${q.s}">${esc(s.title)}</a></div></div>
  <div class="qbody">${blocks}<div class="actions" id="acts"></div><p class="disclaim" id="disc"></p></div></article>
  <div class="pager">${prev?`<a class="btn sm" href="#q-${prev}">→ שאלה קודמת</a>`:"<span></span>"}<a class="btn sm" href="#s-${q.s}-flow">למהלך הרעיון</a>${next?`<a class="btn sm" href="#q-${next}">שאלה הבאה ←</a>`:"<span></span>"}</div></div>`;
  const tas=[...app.querySelectorAll("textarea")];
@@ -870,7 +872,7 @@ function vScenes(s){const out=[{k:"intro"},...(s.th||[]).filter(k=>DB.thinkers[k
  out.push({k:"end"});return out}
 function vTime(sc,s){if(sc.k==="intro")return 5;if(sc.k==="bio")return Math.min(16,4+nW(DB.thinkers[sc.h].x)*.3);if(sc.k==="vs")return 8;if(sc.k==="end")return Math.min(16,3+nW(s.sum)*.25);
  return Math.min(28,Math.max(6,1.5+nW(sc.q)*.12+nW(sc.t)*.3+1.8))}
-const introHTML=s=>`<div class="sc sc-intro"><div class="deco"></div><span class="lt" aria-hidden="true">${HEB[s.p]}</span><div class="kick a1">פרק ${HEB[s.p]} · ${esc(DB.chapters[s.p])}</div><h2 class="ti">${vwords(s.title)}</h2><div class="who a2">${esc(s.who)}</div><div class="pg">${esc(s.daf)}</div></div>`;
+const introHTML=s=>`<div class="sc sc-intro"><div class="deco"></div><span class="lt" aria-hidden="true">${HEB[s.p]}</span><div class="kick a1">פרק ${HEB[s.p]} · ${esc(DB.chapters[s.p])}</div><h2 class="ti">${vwords(s.title)}</h2><div class="who a2">${esc(s.who)}${s.foc?` · ★ ${s.foc==="part"?"חלק ירד במיקוד":"ירד במיקוד"}`:""}</div><div class="pg">${esc(s.daf)}</div></div>`;
 function sceneHTML(sc,s,n){
  if(sc.k==="intro")return introHTML(s);
  if(sc.k==="bio"){const h=DB.thinkers[sc.h];return `<div class="sc sc-bio"><div class="deco"></div><div class="kick a1">מי ההוגה</div><h2 class="ti">${vwords(h.n)}</h2><div class="who a2">${esc(h.y)} · ${esc(h.pl)}</div><p class="ex" style="--ed:2.6s">${esc(h.x)}</p></div>`}
